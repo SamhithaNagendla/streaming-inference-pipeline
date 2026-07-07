@@ -1,0 +1,48 @@
+services:
+  redpanda:
+    image: redpandadata/redpanda:v24.3.6
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:9092
+    ports: ["9092:9092"]
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q Healthy"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  trainer:
+    build: .
+    env_file: [.env]
+    command: ["python", "scripts/train_model.py"]
+    volumes:
+      - artifacts:/app/artifacts
+  spark:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    env_file: [.env]
+    depends_on:
+      redpanda: {condition: service_healthy}
+      trainer: {condition: service_completed_successfully}
+    volumes:
+      - artifacts:/app/artifacts
+      - ./data:/data
+    restart: unless-stopped
+  api:
+    build: .
+    env_file: [.env]
+    ports: ["8000:8000"]
+    depends_on:
+      trainer: {condition: service_completed_successfully}
+    volumes:
+      - artifacts:/app/artifacts
+volumes:
+  artifacts:
