@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.env
+artifacts/*.joblib
+artifacts/*.json
+data/predictions/*
+data/drift_metrics/*
+data/checkpoints/*
+!data/predictions/.gitkeep
+!data/drift_metrics/.gitkeep
+!data/checkpoints/.gitkeep
+.DS_Store
+
+# Local virtual environment
+.venv/
+venv/
+
+# Python cache and test output
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local environment files
+.env
+
+# Mac system files
+.DS_Store
