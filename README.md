@@ -45,3 +45,19 @@ drifted transactions, and confirms that both Delta output locations contain data
   MVP but should be replaced with vectorized executor-side inference at high scale;
 - Delta dependencies may require Maven access during the first Spark image run;
 - alert delivery is represented by the Delta drift table rather than PagerDuty or SNS.
+
+## Local Test Result
+
+This project was tested locally on macOS using Python 3.11 and Docker Desktop.
+
+```bash
+pytest
+ruff check .
+bash scripts/verify_streaming.sh
+
+7 passed
+Test coverage: 93.99%
+Ruff: All checks passed
+Streaming verification: Passed
+
+```
